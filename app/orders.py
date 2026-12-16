@@ -1,6 +1,6 @@
 """Order totals, pricing pipeline and notification entry points."""
 
-import datetime
+import logging
 
 from app.pricing import (
     BIG_ORDER_BONUSES,
@@ -13,6 +13,8 @@ from app.pricing import (
     NO_DISCOUNT,
     SHIPPING_COSTS,
 )
+
+LOGGER = logging.getLogger(__name__)
 
 
 def calculate_subtotal(items):
@@ -53,15 +55,13 @@ def calculate_order_total(items, customer_type, shipping_type):
     return max(0.0, apply_big_order_bonus(with_shipping, customer_type))
 
 
-def send(o):
+def notify_customer(order, send_order_email):
+    """Invoke an injected sender; log and propagate a transport error."""
     try:
-        # TODO: реализовать отправку email
-        pass
-    except:
-        pass
-    x = datetime.datetime.now()
-    print(x)
-    print("sent")
+        return send_order_email(order)
+    except ConnectionError as error:
+        LOGGER.error("Order %s notification failed: %s", order.order_id, error)
+        raise
 
 
 class O:
