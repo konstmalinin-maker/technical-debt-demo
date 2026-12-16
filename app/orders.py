@@ -1,3 +1,5 @@
+"""Order totals, pricing pipeline and notification entry points."""
+
 import datetime
 
 from app.pricing import (
@@ -7,43 +9,48 @@ from app.pricing import (
     DEFAULT_BIG_ORDER_BONUS,
     EXPENSIVE_ITEM_MULTIPLIER,
     EXPENSIVE_ITEM_PRICE,
+    NO_COST,
+    NO_DISCOUNT,
     SHIPPING_COSTS,
 )
 
-def p(o, c, s):
-    t = 0
-    for i in o.items:
-        if i.qty > 0:
-            if i.price > EXPENSIVE_ITEM_PRICE:
-                t = t + i.price * i.qty * EXPENSIVE_ITEM_MULTIPLIER
-            else:
-                t = t + i.price * i.qty
-    if c == 'VIP':
-        t = t * CUSTOMER_MULTIPLIERS["VIP"]
-    elif c == 'GOLD':
-        t = t * CUSTOMER_MULTIPLIERS["GOLD"]
-    elif c == 'SILVER':
-        t = t * CUSTOMER_MULTIPLIERS["SILVER"]
-    if s == 'express':
-        t = t  + SHIPPING_COSTS["express"]
-    elif s == 'standard':
-        t = t  + SHIPPING_COSTS["standard"]
-    elif s == 'economy':
-        t = t  + SHIPPING_COSTS["economy"]
-    if t > BIG_ORDER_THRESHOLD:
-        if c == 'VIP':
-            t = t - BIG_ORDER_BONUSES["VIP"]
-        elif c == 'GOLD':
-            t = t - BIG_ORDER_BONUSES["GOLD"]
-        else:
-            t = t - DEFAULT_BIG_ORDER_BONUS
-    if t < 0:
-        t = 0
-    return t
+
+def calculate_subtotal(items):
+    """Apply the line rule to positive quantities."""
+    subtotal = 0.0
+    for price, quantity in items:
+        if quantity <= 0:
+            continue
+        line_total = price * quantity
+        if price > EXPENSIVE_ITEM_PRICE:
+            line_total *= EXPENSIVE_ITEM_MULTIPLIER
+        subtotal += line_total
+    return subtotal
 
 
-def p2(o, c, s):
-    return p(o, c, s)
+def apply_customer_discount(subtotal, customer_type):
+    """Apply the multiplier for the given customer type."""
+    return subtotal * CUSTOMER_MULTIPLIERS.get(customer_type, NO_DISCOUNT)
+
+
+def add_shipping_cost(total, shipping_type):
+    """Add the selected delivery cost."""
+    return total + SHIPPING_COSTS.get(shipping_type, NO_COST)
+
+
+def apply_big_order_bonus(total, customer_type):
+    """Subtract a bonus only strictly above the large-order threshold."""
+    if total <= BIG_ORDER_THRESHOLD:
+        return total
+    return total - BIG_ORDER_BONUSES.get(customer_type, DEFAULT_BIG_ORDER_BONUS)
+
+
+def calculate_order_total(items, customer_type, shipping_type):
+    """Run the four policy steps and clamp the total at zero."""
+    subtotal = calculate_subtotal(items)
+    discounted = apply_customer_discount(subtotal, customer_type)
+    with_shipping = add_shipping_cost(discounted, shipping_type)
+    return max(0.0, apply_big_order_bonus(with_shipping, customer_type))
 
 
 def send(o):
