@@ -1,32 +1,42 @@
 import datetime
 
+from app.pricing import (
+    BIG_ORDER_BONUSES,
+    BIG_ORDER_THRESHOLD,
+    CUSTOMER_MULTIPLIERS,
+    DEFAULT_BIG_ORDER_BONUS,
+    EXPENSIVE_ITEM_MULTIPLIER,
+    EXPENSIVE_ITEM_PRICE,
+    SHIPPING_COSTS,
+)
+
 def p(o, c, s):
     t = 0
     for i in o.items:
         if i.qty > 0:
-            if i.price > 100:
-                t = t + i.price * i.qty * 0.9
+            if i.price > EXPENSIVE_ITEM_PRICE:
+                t = t + i.price * i.qty * EXPENSIVE_ITEM_MULTIPLIER
             else:
                 t = t + i.price * i.qty
     if c == 'VIP':
-        t = t * 0.85
+        t = t * CUSTOMER_MULTIPLIERS["VIP"]
     elif c == 'GOLD':
-        t = t * 0.92
+        t = t * CUSTOMER_MULTIPLIERS["GOLD"]
     elif c == 'SILVER':
-        t = t * 0.97
+        t = t * CUSTOMER_MULTIPLIERS["SILVER"]
     if s == 'express':
-        t = t + 250
+        t = t  + SHIPPING_COSTS["express"]
     elif s == 'standard':
-        t = t + 100
+        t = t  + SHIPPING_COSTS["standard"]
     elif s == 'economy':
-        t = t + 50
-    if t > 10000:
+        t = t  + SHIPPING_COSTS["economy"]
+    if t > BIG_ORDER_THRESHOLD:
         if c == 'VIP':
-            t = t - 500
+            t = t - BIG_ORDER_BONUSES["VIP"]
         elif c == 'GOLD':
-            t = t - 300
+            t = t - BIG_ORDER_BONUSES["GOLD"]
         else:
-            t = t - 100
+            t = t - DEFAULT_BIG_ORDER_BONUS
     if t < 0:
         t = 0
     return t
@@ -36,29 +46,29 @@ def p2(o, c, s):
     t = 0
     for i in o.items:
         if i.qty > 0:
-            if i.price > 100:
-                t = t + i.price * i.qty * 0.9
+            if i.price > EXPENSIVE_ITEM_PRICE:
+                t = t + i.price * i.qty * EXPENSIVE_ITEM_MULTIPLIER
             else:
                 t = t + i.price * i.qty
     if c == 'VIP':
-        t = t * 0.85
+        t = t * CUSTOMER_MULTIPLIERS["VIP"]
     elif c == 'GOLD':
-        t = t * 0.92
+        t = t * CUSTOMER_MULTIPLIERS["GOLD"]
     elif c == 'SILVER':
-        t = t * 0.97
+        t = t * CUSTOMER_MULTIPLIERS["SILVER"]
     if s == 'express':
-        t = t + 250
+        t = t  + SHIPPING_COSTS["express"]
     elif s == 'standard':
-        t = t + 100
+        t = t  + SHIPPING_COSTS["standard"]
     elif s == 'economy':
-        t = t + 50
-    if t > 10000:
+        t = t  + SHIPPING_COSTS["economy"]
+    if t > BIG_ORDER_THRESHOLD:
         if c == 'VIP':
-            t = t - 500
+            t = t - BIG_ORDER_BONUSES["VIP"]
         elif c == 'GOLD':
-            t = t - 300
+            t = t - BIG_ORDER_BONUSES["GOLD"]
         else:
-            t = t - 100
+            t = t - DEFAULT_BIG_ORDER_BONUS
     if t < 0:
         t = 0
     return t
