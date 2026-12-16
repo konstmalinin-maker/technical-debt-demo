@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+.coverage
+coverage.xml
+metrics_history.csv
+metrics_history.png
+mutants/
+.venv/
