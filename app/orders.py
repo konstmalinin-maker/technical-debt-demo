@@ -1,6 +1,8 @@
 """Order totals, pricing pipeline and notification entry points."""
 
 import logging
+from dataclasses import dataclass, field
+from typing import NamedTuple
 
 from app.pricing import (
     BIG_ORDER_BONUSES,
@@ -12,6 +14,8 @@ from app.pricing import (
     NO_COST,
     NO_DISCOUNT,
     SHIPPING_COSTS,
+    CustomerType,
+    ShippingType,
 )
 
 LOGGER = logging.getLogger(__name__)
@@ -64,11 +68,26 @@ def notify_customer(order, send_order_email):
         raise
 
 
-class O:
-    def __init__(self):
-        self.items = []
-        self.customer = ''
-        self.status = 'new'
+class LineItem(NamedTuple):
+    """One typed order line, compatible with tuple pricing input."""
 
-    def add(self, p, q):
-        self.items.append((p, q))
+    price: float
+    quantity: int
+
+
+@dataclass
+class Order:
+    """Order identity, status and its collection of line items."""
+
+    order_id: str
+    customer_type: CustomerType = CustomerType.REGULAR
+    status: str = "new"
+    items: list[LineItem] = field(default_factory=list)
+
+    def add(self, price: float, quantity: int) -> None:
+        """Add a typed order item, including quantities ignored by pricing."""
+        self.items.append(LineItem(price, quantity))
+
+    def total(self, shipping: ShippingType) -> float:
+        """Calculate this order total for the selected delivery service."""
+        return calculate_order_total(self.items, self.customer_type, shipping)

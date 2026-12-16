@@ -1,5 +1,25 @@
 """Central values for pricing and delivery policy."""
 
+from enum import Enum
+
+
+class CustomerType(str, Enum):
+    """Types of customer accounts."""
+
+    VIP = "VIP"
+    GOLD = "GOLD"
+    SILVER = "SILVER"
+    REGULAR = "REGULAR"
+
+
+class ShippingType(str, Enum):
+    """Supported delivery services."""
+
+    EXPRESS = "express"
+    STANDARD = "standard"
+    ECONOMY = "economy"
+
+
 EXPENSIVE_ITEM_PRICE = 100
 EXPENSIVE_ITEM_MULTIPLIER = 0.90
 CUSTOMER_MULTIPLIERS = {"VIP": 0.85, "GOLD": 0.92, "SILVER": 0.97}
