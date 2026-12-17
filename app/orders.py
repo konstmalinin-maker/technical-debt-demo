@@ -91,3 +91,13 @@ class Order:
     def total(self, shipping: ShippingType) -> float:
         """Calculate this order total for the selected delivery service."""
         return calculate_order_total(self.items, self.customer_type, shipping)
+
+
+def x(a,b,c,d,e,f,g):
+    if a>1:
+        if b>2:
+            if c>3:
+                if d>4:
+                    if e>5:
+                        return 999
+    return 0
