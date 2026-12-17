@@ -1,0 +1,27 @@
+name: Measured SonarQube Replay
+on:
+  push:
+    branches: [docs/pr16-evidence]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    if: github.event_name == 'push' || github.head_ref == 'docs/pr16-evidence'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install matplotlib==3.10.8
+      - name: Validate measured inputs and plot the trend
+        run: python docs/sonar/render_history.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonar-measured-10-commit-replay
+          path: |
+            docs/sonar/metrics_history.csv
+            docs/sonar/metrics_history.png
+          if-no-files-found: error
