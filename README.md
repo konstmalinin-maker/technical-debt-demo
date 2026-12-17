@@ -17,12 +17,13 @@ Local quality gate fails below 90% line coverage, below 9.5 Pylint points, above
 
 ## SonarQube Cloud
 
-After enabling CI-based analysis in the Sonar project, configure GitHub repository variables `SONAR_PROJECT_KEY` and `SONAR_ORGANIZATION`, and the repository secret `SONAR_TOKEN`. Do not commit the token. Set the project gate to cover new-code coverage ≥80%, duplicated lines ≤3%, no Major-or-higher new findings, and maintainability A using the project's supported issue/rating modes. In branch protection require `quality`; once the Sonar job runs successfully, require its own `SonarQube Gate` check as well. A disabled/skipped Sonar job is not a successful analysis.
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=konstmalinin-maker_technical-debt-demo&metric=alert_status)](https://sonarcloud.io/dashboard?id=konstmalinin-maker_technical-debt-demo&branch=main)
+[![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=konstmalinin-maker_technical-debt-demo&metric=sqale_rating)](https://sonarcloud.io/dashboard?id=konstmalinin-maker_technical-debt-demo&branch=main)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=konstmalinin-maker_technical-debt-demo&metric=coverage)](https://sonarcloud.io/dashboard?id=konstmalinin-maker_technical-debt-demo&branch=main)
 
-The optional Sonar job uses the actual scanner and waits for the real gate. It retrieves debt in minutes, coverage and duplicate density using the Sonar API on main. The last ten available analyses are plotted and uploaded as a GitHub Actions artifact; if fewer ran, only those actually available appear. Do not mix local trend values with server data. Badge templates after project setup:
+SonarQube Cloud checks its built-in gate. Cloud passed both `main` and the small negative-control PR; it does not demonstrate the custom gate. A standalone SonarQube Community Build rejected the negative control (90.5% overall coverage against a local 95% gate). Do not merge `feature/bad-code`.
 
-- `https://sonarcloud.io/api/project_badges/measure?project=PROJECT_KEY&metric=alert_status`
-- `https://sonarcloud.io/api/project_badges/measure?project=PROJECT_KEY&metric=sqale_rating`
-- `https://sonarcloud.io/api/project_badges/measure?project=PROJECT_KEY&metric=coverage`
+[Ten real measured revisions](docs/sonar/metrics_history.csv) contain nine main-line snapshots and the separately labeled negative branch. The [Measured SonarQube Replay workflow](https://github.com/konstmalinin-maker/technical-debt-demo/actions/workflows/sonar-replay.yml) generates the plot and provides the CSV and PNG as an artifact. The Cloud job collects its separate, actual main-branch history.
+
 
 In a standalone local SonarQube installation use the same source properties and the scanner CLI for the two snapshots. Generate and supply coverage.xml on `v1-clean`; the baseline has no tests.
